@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Disease Diagnosis System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .form-section:hover {
+            border-color: #2e7d32;
+            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.1);
+        }
+
+        .form-section h2 {
+            color: #2e7d32;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-upload-wrapper {
+            grid-column: 1 / -1;
+        }
+
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 120px;
+            border: 3px dashed #2e7d32;
+            border-radius: 12px;
+            background: #f0f7f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-label:hover {
+            background: #e8f5e9;
+            border-color: #1b5e20;
+        }
+
+        .file-input-label.drag-over {
+            background: #c8e6c9;
+            border-color: #1b5e20;
+            transform: scale(1.02);
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .file-input-label span {
+            text-align: center;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .file-input-label .icon {
+            font-size: 2em;
+            margin-right: 10px;
+        }
+
+        .preview-container {
+            grid-column: 1 / -1;
+            display: none;
+            text-align: center;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #2e7d32;
+        }
+
+        .preview-container.show {
+            display: block;
+        }
+
+        #preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .language-select, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:hover, .language-select:hover {
+            border-color: #2e7d32;
+        }
+
+        select:focus, .language-select:focus {
+            outline: none;
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #2e7d32;
+        }
+
+        .checkbox-item label {
+            margin-left: 12px;
+            cursor: pointer;
+            user-select: none;
+            flex: 1;
+            padding: 8px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item input[type="checkbox"]:checked + label {
+            background: #e8f5e9;
+            color: #1b5e20;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            grid-column: 1 / -1;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(46, 125, 50, 0.3);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-reset:hover {
+            background: #e0e0e0;
+            border-color: #999;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            grid-column: 1 / -1;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2e7d32;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .result-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .result-image {
+            text-align: center;
+        }
+
+        .result-image img {
+            width: 100%;
+            max-height: 400px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-info {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f4 100%);
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 6px solid #2e7d32;
+        }
+
+        .result-disease {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #2e7d32;
+        }
+
+        .result-disease h3 {
+            color: #1b5e20;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .confidence-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .confidence-fill {
+            background: linear-gradient(90deg, #2e7d32 0%, #4caf50 100%);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .confidence-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .solution-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .solution-box h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        .solution-box p {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .symptoms-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .symptoms-box h4 {
+            color: #ff9800;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        .symptoms-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .symptom-tag {
+            background: #fff3e0;
+            color: #e65100;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .no-symptoms {
+            color: #999;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 25px 15px;
+            }
+
+            .form-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🌿 Plant Disease Diagnosis</h1>
+        <p>Advanced AI-powered leaf disease detection</p>
+    </div>
+
+    <div class="content">
+        <form id="diagnosisForm" method="POST" enctype="multipart/form-data" onsubmit="handleSubmit(event)">
+            <div class="form-grid">
+                <!-- Image Upload Section -->
+                <div class="form-section file-upload-wrapper">
+                    <h2>📸 Upload Leaf Image</h2>
+                    <label for="imageInput" class="file-input-label" id="fileLabel">
+                        <span>
+                            <div class="icon">📁</div>
+                            <div>Click to upload or drag & drop</div>
+                            <div style="font-size: 0.85em; margin-top: 8px; opacity: 0.8;">PNG, JPG, GIF (Max 10MB)</div>
+                        </span>
+                    </label>
+                    <input type="file" id="imageInput" name="file" accept="image/*" required>
+                    <div id="previewContainer" class="preview-container">
+                        <img id="preview" alt="Preview">
+                    </div>
+                </div>
+
+                <!-- Language Selection -->
+                <div class="form-section">
+                    <h2>🌐 Language</h2>
+                    <select name="language" class="language-select" required>
+                        <option value="en" {% if selected_language=='en' %}selected{% endif %}>English</option>
+                        <option value="hi" {% if selected_language=='hi' %}selected{% endif %}>Hindi</option>
+                        <option value="kn" {% if selected_language=='kn' %}selected{% endif %}>Kannada</option>
+                    </select>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div id="loading" class="loading" style="grid-column: 1 / -1;">
+                    <div class="spinner"></div>
+                    <p>Analyzing plant health...</p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group" style="grid-column: 1 / -1;">
+                    <button type="submit" class="btn-submit">🔬 Analyze Plant</button>
+                    <button type="reset" class="btn-reset" onclick="resetForm()">↻ Clear All</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Results Section -->
+        {% if prediction %}
+        <div class="result-container">
+            <!-- Left: Image -->
+            <div class="result-image">
+                <img src="{{ img_path }}" alt="Analyzed plant leaf">
+            </div>
+
+            <!-- Right: Results Info -->
+            <div class="result-info">
+                <div class="result-disease">
+                    <h3>🦠 Detected Disease</h3>
+                    <p style="font-size: 1.3em; color: #2e7d32; margin: 15px 0;">{{ prediction }}</p>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: {{ confidence }}%"></div>
+                    </div>
+                    <div class="confidence-text">
+                        <span>Confidence Level</span>
+                        <span style="font-weight: 600; color: #2e7d32;">{{ confidence }}%</span>
+                    </div>
+                </div>
+
+                <div class="solution-box">
+                    <h4>💡 Recommended Solution</h4>
+                    <p>{{ solution }}</p>
+                </div>
+
+                {% if detected_symptoms %}
+                <div class="symptoms-box">
+                    <h4>✓ Observed Symptoms</h4>
+                    <div class="symptoms-list">
+                        {% for symptom in detected_symptoms %}
+                        <span class="symptom-tag">{{ symptom }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    const fileInput = document.getElementById('imageInput');
+    const fileLabel = document.getElementById('fileLabel');
+    const preview = document.getElementById('preview');
+    const previewContainer = document.getElementById('previewContainer');
+    const form = document.getElementById('diagnosisForm');
+    const loading = document.getElementById('loading');
+
+    // Drag and drop functionality
+    fileLabel.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        fileLabel.classList.add('drag-over');
+    });
+
+    fileLabel.addEventListener('dragleave', () => {
+        fileLabel.classList.remove('drag-over');
+    });
+
+    fileLabel.addEventListener('drop', (e) => {
+        e.preventDefault();
+        fileLabel.classList.remove('drag-over');
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelect();
+    });
+
+    // File input change
+    fileInput.addEventListener('change', handleFileSelect);
+
+    function handleFileSelect() {
+        const file = fileInput.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function () {
+                preview.src = reader.result;
+                previewContainer.classList.add('show');
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function handleSubmit(event) {
+        if (fileInput.files.length === 0) {
+            event.preventDefault();
+            alert('Please select an image first!');
+            return;
+        }
+        loading.classList.add('show');
+    }
+
+    function resetForm() {
+        form.reset();
+        previewContainer.classList.remove('show');
+        loading.classList.remove('show');
+    }
+
+    // Animate confidence bar on page load
+    window.addEventListener('load', () => {
+        const confidenceFill = document.querySelector('.confidence-fill');
+        if (confidenceFill) {
+            setTimeout(() => {
+                const width = confidenceFill.style.width;
+                confidenceFill.style.width = '0';
+                setTimeout(() => {
+                    confidenceFill.style.width = width;
+                }, 100);
+            }, 500);
+        }
+    });
+</script>
+</body>
+</html>
